@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Python · Initiation à l'informatique &amp; Python</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449;
+    --ink:#e2e8f0; --muted:#94a3b8;
+    --accent:#6366f1; --accent2:#818cf8;
+    --good:#22c55e; --goodbg:#14331f;
+    --bad:#ef4444; --badbg:#3a1717;
+    --code:#0b1220; --codeink:#cbd5e1; --kw:#f0abfc; --st:#86efac; --nu:#fcd34d; --cm:#64748b;
+    --glow:#1d2a4a; --line:#334155; --optbg:#0e1729; --opthov:#13203a;
+    --radius:18px;
+  }
+  body[data-theme="light"]{
+    --bg:#eef2f9; --card:#ffffff; --card2:#f8fafc;
+    --ink:#1e293b; --muted:#64748b;
+    --accent:#6366f1; --accent2:#4f46e5;
+    --good:#16a34a; --goodbg:#dcfce7;
+    --bad:#dc2626; --badbg:#fee2e2;
+    --glow:#dbe4f5; --line:#e2e8f0; --optbg:#f8fafc; --opthov:#eef2ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, var(--glow) 0%, var(--bg) 55%);
+    color:var(--ink); min-height:100vh; line-height:1.5;
+    padding:24px 16px 60px; transition:background .3s, color .3s;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  header.top{text-align:center; margin-bottom:18px; position:relative;}
+  .eyebrow{letter-spacing:.28em; font-size:.7rem; color:var(--accent2); text-transform:uppercase; font-weight:700;}
+  h1{margin:.25em 0 .15em; font-size:1.7rem;}
+  .sub{color:var(--muted); font-size:.95rem; margin:0;}
+  .theme-toggle{
+    position:absolute; top:-4px; right:0; cursor:pointer;
+    background:var(--card); color:var(--ink); border:1px solid var(--line);
+    border-radius:99px; padding:7px 14px; font-size:.82rem; font-weight:600;
+    font-family:inherit; display:inline-flex; align-items:center; gap:7px; transition:.15s;
+  }
+  .theme-toggle:hover{border-color:var(--accent2);}
+  @media(max-width:560px){ .theme-toggle{position:static; margin-bottom:12px;} }
+
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px 24px; box-shadow:0 20px 40px -24px rgba(2,6,23,.55);
+  }
+
+  /* level selector */
+  .lead{color:var(--muted); margin:0 0 20px; font-size:1rem;}
+  .levels{display:flex; flex-direction:column; gap:14px;}
+  .level{
+    cursor:pointer; text-align:left; width:100%; font-family:inherit;
+    background:var(--optbg); border:1.5px solid var(--line); color:var(--ink);
+    border-radius:14px; padding:18px 20px; transition:.15s; display:flex; gap:16px; align-items:center;
+  }
+  .level:hover{border-color:var(--accent2); background:var(--opthov); transform:translateY(-2px);}
+  .level .lvl-ico{font-size:1.9rem; flex:0 0 auto; width:46px; height:46px; display:grid; place-items:center;
+                  border-radius:12px; background:var(--card2); border:1px solid var(--line);}
+  .level .lvl-body{flex:1;}
+  .level .lvl-name{font-size:1.12rem; font-weight:700; margin:0 0 3px;}
+  .level .lvl-desc{font-size:.86rem; color:var(--muted); margin:0;}
+  .level .lvl-meta{font-size:.74rem; color:var(--accent2); font-weight:700; margin-top:6px; letter-spacing:.04em;}
+  .level .lvl-go{font-size:1.4rem; color:var(--muted);}
+  .dots{display:inline-flex; gap:3px; vertical-align:middle; margin-left:8px;}
+  .dots i{width:7px; height:7px; border-radius:99px; background:var(--accent2); display:inline-block; opacity:.25;}
+  .dots i.on{opacity:1;}
+
+  /* progress */
+  .progress-row{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+  .bar{flex:1; height:9px; background:var(--line); border-radius:99px; overflow:hidden;}
+  .bar>i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .35s ease;}
+  .counter{font-size:.82rem; color:var(--muted); white-space:nowrap;}
+  .lvl-pill{display:inline-block; font-size:.72rem; font-weight:700; padding:3px 11px; border-radius:99px;
+            background:var(--card2); border:1px solid var(--line); color:var(--accent2); margin-bottom:12px;}
+
+  .tag{display:inline-block; font-size:.72rem; font-weight:700; color:#c7d2fe; background:#312e81; border:1px solid #4338ca;
+       padding:3px 10px; border-radius:99px; margin-bottom:14px;}
+  body[data-theme="light"] .tag{color:#3730a3; background:#e0e7ff; border-color:#c7d2fe;}
+  .q{font-size:1.18rem; font-weight:650; margin:0 0 16px;}
+
+  pre.code{
+    background:var(--code); border:1px solid #1e293b; border-radius:12px;
+    padding:14px 16px; overflow-x:auto; font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    font-size:.86rem; color:var(--codeink); line-height:1.55; margin:0 0 18px; white-space:pre;
+  }
+  pre.code .kw{color:var(--kw); font-weight:600;}
+  pre.code .st{color:var(--st);}
+  pre.code .nu{color:var(--nu);}
+  pre.code .cm{color:var(--cm); font-style:italic;}
+
+  .opts{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    text-align:left; width:100%; cursor:pointer;
+    background:var(--optbg); border:1.5px solid var(--line); color:var(--ink);
+    padding:13px 15px; border-radius:12px; font-size:1rem; font-family:inherit;
+    display:flex; gap:12px; align-items:flex-start; transition:.15s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent2); background:var(--opthov);}
+  .opt .key{font-weight:800; color:var(--accent2); flex:0 0 auto;}
+  .opt code{background:rgba(127,127,127,.18); padding:1px 5px; border-radius:5px; font-size:.92em;}
+  .opt:disabled{cursor:default;}
+  .opt.correct{border-color:var(--good); background:var(--goodbg);}
+  .opt.correct .key{color:var(--good);}
+  .opt.wrong{border-color:var(--bad); background:var(--badbg);}
+  .opt.wrong .key{color:var(--bad);}
+  .opt.dim{opacity:.55;}
+
+  .feedback{margin-top:16px; border-radius:12px; padding:14px 16px; font-size:.95rem; display:none;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:var(--goodbg); border:1px solid #1d6b3a;}
+  .feedback.no{background:var(--badbg); border:1px solid #7f2a2a;}
+  .feedback b{display:block; margin-bottom:4px;}
+  .feedback code{background:rgba(127,127,127,.18); padding:1px 5px; border-radius:5px; font-size:.92em;}
+
+  .nav{display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:12px;}
+  .btn{cursor:pointer; border:none; font-family:inherit; font-size:1rem; font-weight:650;
+       padding:12px 22px; border-radius:12px; transition:.15s;}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff;}
+  .btn.primary:disabled{opacity:.4; cursor:not-allowed;}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--line);}
+  .btn.ghost:hover{color:var(--ink); border-color:var(--accent2);}
+
+  .result{text-align:center; display:none;}
+  .result.show{display:block;}
+  .score-ring{font-size:3.4rem; font-weight:800; margin:6px 0;}
+  .score-pct{color:var(--accent2);}
+  .blurb{color:var(--muted); margin:0 auto 18px; max-width:46ch;}
+  .result-btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .review{text-align:left; margin-top:22px; display:flex; flex-direction:column; gap:8px;}
+  .rev-item{background:var(--optbg); border:1px solid var(--line); border-radius:10px; padding:11px 14px; font-size:.88rem;}
+  .rev-item .ri-q{color:var(--ink); font-weight:600;}
+  .rev-item .ri-a{color:var(--muted); margin-top:3px;}
+  .rev-item.mi{border-left:3px solid var(--bad);}
+  .rev-item.ok{border-left:3px solid var(--good);}
+  .badge{display:inline-block; font-size:.7rem; font-weight:700; padding:1px 8px; border-radius:99px; margin-right:6px;}
+  .badge.ok{background:var(--goodbg); color:var(--good);}
+  .badge.mi{background:var(--badbg); color:#fca5a5;}
+  footer{text-align:center; color:var(--muted); font-size:.78rem; margin-top:24px;}
+  @media(max-width:560px){ h1{font-size:1.4rem} .card{padding:20px 16px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Changer de thème">
+      <span id="themeIcon">☀️</span><span id="themeLabel">Clair</span>
+    </button>
+    <div class="eyebrow">Initiation à l'informatique &amp; Python</div>
+    <h1>Quiz Python</h1>
+    <p class="sub">Teste tes connaissances · choisis ton niveau</p>
+  </header>
+
+  <main class="card">
+    <!-- LEVEL SELECT -->
+    <section id="levelView">
+      <p class="lead">Trois quiz, du plus simple au plus costaud. Choisis celui qui te correspond — tu pourras changer à tout moment.</p>
+      <div class="levels" id="levelList"></div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" style="display:none">
+      <span class="lvl-pill" id="lvlPill"></span>
+      <div class="progress-row">
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="counter" id="counter"></div>
+      </div>
+      <span class="tag" id="qTag"></span>
+      <p class="q" id="qText"></p>
+      <div id="qCode"></div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav">
+        <button class="btn ghost" id="quitBtn" type="button">← Changer de niveau</button>
+        <button class="btn primary" id="nextBtn" type="button" disabled>Valider</button>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="resultView" class="result">
+      <div class="eyebrow" id="resLevel">Résultat</div>
+      <div class="score-ring"><span id="scoreNum">0</span><span style="color:var(--muted);font-size:1.6rem">/<span id="scoreTotal">0</span></span></div>
+      <div class="score-pct" id="scorePct"></div>
+      <p class="blurb" id="blurb"></p>
+      <div class="result-btns">
+        <button class="btn primary" id="retryBtn" type="button">↺ Refaire ce niveau</button>
+        <button class="btn ghost" id="backBtn" type="button">Choisir un autre niveau</button>
+      </div>
+      <div class="review" id="review"></div>
+    </section>
+  </main>
+
+  <footer>D’après le cours « Initiation à l'informatique &amp; Python » · chapitres 4 à 14</footer>
+</div>
+
+<script>
+const QUIZZES = {
+  debutant: {
+    name:"Débutant", icon:"🌱", dots:1,
+    desc:"Les bases : afficher, variables, types, conditions et premières boucles (chapitres 4 à 6).",
+    questions:[
+      { s:"Chapitre 4 · Premier programme",
+        q:"Que fait la fonction <code>print()</code> en Python ?",
+        opts:["Elle lit ce que tape l'utilisateur","Elle affiche un message à l'écran","Elle additionne deux nombres","Elle crée une variable"], a:1,
+        e:"<code>print()</code> affiche un message à l'écran. Pour lire une saisie, on utilise <code>input()</code>." },
+      { s:"Chapitre 4 · Commentaires",
+        q:"À quoi sert le symbole <code>#</code> dans un programme Python ?",
+        opts:["À multiplier deux nombres","À écrire un commentaire ignoré par l'ordinateur","À terminer le programme","À afficher du texte"], a:1,
+        e:"Le <code>#</code> introduit un commentaire : il est ignoré par l'ordinateur et sert à expliquer le code." },
+      { s:"Chapitre 4 · Variables",
+        q:"Dans l'instruction <code>age = 16</code>, qu'est-ce que <code>age</code> ?",
+        opts:["Une fonction","Une variable (une boîte qui contient une valeur)","Un commentaire","Un type de données"], a:1,
+        e:"Une variable est une « boîte étiquetée » qui contient une valeur. Ici, <code>age</code> contient 16." },
+      { s:"Chapitre 4 · Types",
+        q:"Quel est le type de la valeur <code>\"Bonjour\"</code> ?",
+        opts:["int (entier)","float (décimal)","str (chaîne de caractères)","bool (booléen)"], a:2,
+        e:"Le texte entre guillemets est une chaîne de caractères, de type <code>str</code>." },
+      { s:"Chapitre 4 · Types",
+        q:"Quelles valeurs peut prendre une variable de type <code>bool</code> ?",
+        opts:["N'importe quel nombre","Seulement True ou False","Seulement du texte","Les nombres de 0 à 9"], a:1,
+        e:"Le type booléen (<code>bool</code>) ne prend que deux valeurs : <code>True</code> ou <code>False</code>." },
+      { s:"Chapitre 4 · input()",
+        q:"Que renvoie toujours la fonction <code>input()</code> ?",
+        opts:["Un nombre entier","Du texte (une chaîne str)","Un booléen","Rien du tout"], a:1,
+        e:"<code>input()</code> renvoie toujours du texte (str). Pour calculer, il faut convertir avec <code>int()</code> ou <code>float()</code>." },
+      { s:"Chapitre 4 · Conversion",
+        q:"Tu veux additionner deux nombres saisis avec <code>input()</code>. Que dois-tu faire d'abord ?",
+        opts:["Rien, l'addition marche directement","Convertir les saisies en nombres avec int()","Mettre un # devant","Utiliser print()"], a:1,
+        e:"<code>input()</code> renvoie du texte ; il faut le convertir en nombre (ex. <code>int(input(...))</code>) avant de calculer." },
+      { s:"Chapitre 4 · Opérateurs",
+        q:"Que calcule l'opérateur <code>%</code> ?",
+        opts:["La puissance","Le reste d'une division","Le pourcentage exact","La division décimale"], a:1,
+        e:"<code>%</code> (modulo) donne le reste d'une division. Par exemple <code>17 % 5</code> vaut 2." },
+      { s:"Chapitre 4 · Opérateurs",
+        q:"Que fait l'opérateur <code>**</code> ?",
+        opts:["Une multiplication","Une division entière","Une puissance (ex. 2**3 = 8)","Une comparaison"], a:2,
+        e:"<code>**</code> élève à une puissance : <code>2 ** 3</code> vaut 8 (2×2×2)." },
+      { s:"Chapitre 5 · Comparaisons",
+        q:"Quel opérateur teste si deux valeurs sont égales (sans en modifier aucune) ?",
+        opts:["<code>=</code>","<code>==</code>","<code>!=</code>","<code>&gt;=</code>"], a:1,
+        e:"<code>=</code> affecte une valeur à une variable ; <code>==</code> compare deux valeurs et renvoie un booléen (True / False)." },
+      { s:"Chapitre 5 · Conditions",
+        q:"En Python, qu'est-ce qui indique quelles instructions appartiennent à un <code>if</code> ?",
+        opts:["Les points-virgules","Les accolades { }","L'indentation (le décalage)","Les guillemets"], a:2,
+        e:"En Python, l'indentation (le décalage vers la droite) définit le bloc de code concerné. Elle est obligatoire." },
+      { s:"Chapitre 5 · if / elif / else",
+        q:"Dans une cascade <code>if / elif / else</code>, que fait Python ?",
+        opts:["Il teste toutes les conditions, même après un test vrai","Il s'arrête au premier test vrai et exécute son bloc","Il exécute aussi le bloc else en plus","Il commence par le dernier elif"], a:1,
+        e:"Python s'arrête au premier test vrai et exécute son bloc ; les <code>elif</code> suivants ne sont pas testés." },
+      { s:"Chapitre 6 · Boucle for",
+        q:"Avec <code>for i in range(5):</code>, quelles valeurs prend <code>i</code> ?",
+        opts:["1, 2, 3, 4, 5","0, 1, 2, 3, 4","0, 1, 2, 3, 4, 5","1, 2, 3, 4"], a:1,
+        e:"<code>range(5)</code> produit 0, 1, 2, 3, 4 : ça commence à 0 et s'arrête avant 5 (donc 5 valeurs)." },
+      { s:"Chapitre 6 · Boucle while",
+        q:"Quel est le principal danger d'une boucle <code>while</code> ?",
+        opts:["Elle s'exécute toujours une seule fois","Elle peut tourner à l'infini si la condition ne devient jamais fausse","Elle ne fonctionne qu'avec du texte","Elle est interdite en Python"], a:1,
+        e:"Si la condition d'un <code>while</code> ne finit jamais par devenir fausse, la boucle tourne à l'infini." }
+    ]
+  },
+
+  intermediaire: {
+    name:"Intermédiaire", icon:"⚙️", dots:2,
+    desc:"Fonctions, listes, chaînes de caractères et dictionnaires (chapitres 7 à 10).",
+    questions:[
+      { s:"Chapitre 9 · f-strings",
+        q:"Que fait la f-string <code>f\"Tu as {age} ans\"</code> si <code>age = 16</code> ?",
+        opts:['Elle affiche littéralement « Tu as {age} ans »','Elle insère la valeur : « Tu as 16 ans »',"Elle provoque une erreur","Elle additionne age et ans"], a:1,
+        e:"Une f-string remplace <code>{age}</code> par la valeur de la variable : « Tu as 16 ans »." },
+      { s:"Chapitre 4 · Opérateurs",
+        q:"Que vaut <code>17 % 5</code> ?",
+        opts:["2","3","3.4","12"], a:0,
+        e:"<code>%</code> donne le reste : 17 = 5×3 + 2, donc <code>17 % 5</code> vaut 2." },
+      { s:"Chapitre 4 · Opérateurs",
+        q:"Que vaut <code>17 // 5</code> (division entière) ?",
+        opts:["2","3","3.4","85"], a:1,
+        e:"<code>//</code> donne le quotient entier : 17 ÷ 5 = 3,4 → la partie entière est 3." },
+      { s:"Chapitre 9 · Chaînes",
+        q:"Si <code>mot = \"Python\"</code>, que vaut <code>mot[0]</code> ?",
+        opts:['"P"','"y"','"n"',"Une erreur"], a:0,
+        e:"Les indices commencent à 0, donc <code>mot[0]</code> est le premier caractère : « P »." },
+      { s:"Chapitre 9 · Chaînes",
+        q:"Que désigne <code>texte[-1]</code> ?",
+        opts:["Le premier caractère","Le dernier caractère","Une erreur","La longueur du texte"], a:1,
+        e:"L'indice <code>-1</code> désigne le dernier caractère de la chaîne." },
+      { s:"Chapitre 9 · Chaînes",
+        q:"Que renvoie <code>len(\"Python\")</code> ?",
+        opts:["5","6","7","« Python »"], a:1,
+        e:"<code>len()</code> donne la longueur. « Python » contient 6 lettres, donc 6." },
+      { s:"Chapitre 9 · Méthodes de texte",
+        q:"Que fait la méthode <code>.upper()</code> sur une chaîne ?",
+        opts:["Elle compte les lettres","Elle met le texte en MAJUSCULES","Elle inverse le texte","Elle supprime les espaces"], a:1,
+        e:"<code>.upper()</code> renvoie le texte en majuscules (et <code>.lower()</code> en minuscules)." },
+      { s:"Chapitre 8 · Listes",
+        q:"Avec <code>notes = [12, 15, 9]</code>, que vaut <code>notes[0]</code> ?",
+        opts:["12","15","9","3"], a:0,
+        e:"L'accès par indice commence à 0 : <code>notes[0]</code> est la première valeur, 12." },
+      { s:"Chapitre 8 · Listes",
+        q:"Que fait <code>notes.append(11)</code> ?",
+        opts:["Elle remplace toute la liste par 11","Elle ajoute 11 à la fin de la liste","Elle supprime 11","Elle compte les 11"], a:1,
+        e:"<code>.append()</code> ajoute un élément à la fin de la liste." },
+      { s:"Chapitre 8 · Listes",
+        q:"Comment calcule-t-on la moyenne d'une liste <code>notes</code> ?",
+        opts:["len(notes)","max(notes)","sum(notes) / len(notes)","notes[0]"], a:2,
+        e:"La moyenne = somme des éléments ÷ leur nombre, soit <code>sum(notes) / len(notes)</code>." },
+      { s:"Chapitre 7 · Fonctions",
+        q:"Quel mot-clé permet de définir une fonction en Python ?",
+        opts:["function","def","fun","return"], a:1,
+        e:"On définit une fonction avec <code>def nom(parametres):</code>." },
+      { s:"Chapitre 7 · Fonctions",
+        q:"À quoi sert l'instruction <code>return</code> dans une fonction ?",
+        opts:["À afficher un message","À renvoyer un résultat au programme","À arrêter tout le programme","À créer une boucle"], a:1,
+        e:"<code>return</code> renvoie une valeur (la sortie de la fonction) au programme qui l'a appelée." },
+      { s:"Chapitre 10 · Dictionnaires",
+        q:"Avec <code>eleve = {\"nom\": \"Awa\", \"age\": 16}</code>, comment obtenir le nom ?",
+        opts:["<code>eleve(\"nom\")</code>","<code>eleve[\"nom\"]</code>","<code>eleve.nom</code>","<code>eleve{0}</code>"], a:1,
+        e:"On accède à une valeur par sa clé, entre crochets : <code>eleve[\"nom\"]</code> vaut « Awa »." },
+      { s:"Chapitre 10 · Dictionnaires",
+        q:"Qu'associe un dictionnaire ?",
+        opts:["Un indice à une valeur","Une clé à une valeur","Deux listes entre elles","Un type à un nombre"], a:1,
+        e:"Un dictionnaire associe une <b>clé</b> à une <b>valeur</b> (ex. <code>\"age\": 16</code>), au lieu d'un numéro d'indice comme les listes." },
+      { s:"Chapitre 10 · Dictionnaires",
+        q:"Que parcourt <code>for cle, valeur in eleve.items():</code> ?",
+        opts:["Seulement les clés","Seulement les valeurs","Chaque couple clé / valeur","Les indices 0, 1, 2…"], a:2,
+        e:"<code>.items()</code> donne les couples (clé, valeur) du dictionnaire, un par tour de boucle." }
+    ]
+  },
+
+  avance: {
+    name:"Avancé", icon:"🚀", dots:3,
+    desc:"Aller plus loin et lire du code : fichiers, modules, erreurs, POO et trace de programmes (chapitres 11 à 14).",
+    questions:[
+      { s:"Chapitre 6 · Trace de boucle",
+        code:[
+          '<span class="kw">for</span> i <span class="kw">in</span> <span class="kw">range</span>(<span class="nu">1</span>, <span class="nu">4</span>):',
+          '    <span class="kw">print</span>(<span class="nu">7</span> * i)'
+        ],
+        q:"Qu'affiche ce code ?",
+        opts:["7 14 21 28","7 14 21","0 7 14 21","1 2 3"], a:1,
+        e:"<code>range(1, 4)</code> donne 1, 2, 3. On affiche 7×1, 7×2, 7×3 → 7, 14, 21." },
+      { s:"Chapitre 6 · Trace de boucle",
+        code:[
+          'n = <span class="nu">3</span>',
+          '<span class="kw">while</span> n &gt; <span class="nu">0</span>:',
+          '    <span class="kw">print</span>(n)',
+          '    n = n - <span class="nu">1</span>',
+          '<span class="kw">print</span>(<span class="st">"Partez !"</span>)'
+        ],
+        q:"Qu'affiche ce compte à rebours ?",
+        opts:["3 2 1 puis « Partez ! »","3 2 1 0 puis « Partez ! »","1 2 3 puis « Partez ! »","« Partez ! » seulement"], a:0,
+        e:"On affiche 3, 2, 1 ; quand n vaut 0 la condition <code>n &gt; 0</code> est fausse, on sort, puis « Partez ! »." },
+      { s:"Chapitre 9 · Slicing",
+        code:['mot = <span class="st">"Python"</span>','<span class="kw">print</span>(mot[<span class="nu">2</span>:<span class="nu">5</span>])'],
+        q:"Qu'affiche ce code ?",
+        opts:['"tho"','"ytho"','"thon"','"Pyt"'], a:0,
+        e:"Le découpage <code>[2:5]</code> prend les indices 2, 3, 4 (5 exclus) : « t », « h », « o » → « tho »." },
+      { s:"Chapitre 8 · Méthodes de liste",
+        code:[
+          'notes = [<span class="nu">12</span>, <span class="nu">15</span>, <span class="nu">9</span>, <span class="nu">18</span>]',
+          'notes.<span class="kw">append</span>(<span class="nu">11</span>)',
+          '<span class="kw">print</span>(<span class="kw">max</span>(notes))'
+        ],
+        q:"Qu'affiche ce code ?",
+        opts:["11","15","18","5"], a:2,
+        e:"<code>append(11)</code> ajoute 11, la liste devient [12, 15, 9, 18, 11]. <code>max()</code> renvoie la plus grande : 18." },
+      { s:"Chapitre 8 · Parcours de liste",
+        code:[
+          'fruits = [<span class="st">"pomme"</span>, <span class="st">"kiwi"</span>, <span class="st">"banane"</span>]',
+          '<span class="kw">for</span> f <span class="kw">in</span> fruits:',
+          '    <span class="kw">print</span>(<span class="kw">len</span>(f))'
+        ],
+        q:"Qu'affiche cette boucle ?",
+        opts:["5 4 6","6 4 6","5 5 5","pomme kiwi banane"], a:0,
+        e:"On affiche la longueur de chaque mot : « pomme » → 5, « kiwi » → 4, « banane » → 6." },
+      { s:"Chapitre 7 · Fonction",
+        code:[
+          '<span class="kw">def</span> <span class="kw">carre</span>(x):',
+          '    <span class="kw">return</span> x * x',
+          '',
+          '<span class="kw">print</span>(<span class="kw">carre</span>(<span class="nu">6</span>))'
+        ],
+        q:"Qu'affiche ce programme ?",
+        opts:["12","36","66","x * x"], a:1,
+        e:"<code>carre(6)</code> renvoie 6 × 6 = 36, qui est ensuite affiché." },
+      { s:"Chapitre 7 · Fonction booléenne",
+        code:[
+          '<span class="kw">def</span> <span class="kw">est_pair</span>(n):',
+          '    <span class="kw">return</span> ____'
+        ],
+        q:"Par quoi remplacer <code>____</code> pour que la fonction renvoie <code>True</code> si <code>n</code> est pair ?",
+        opts:["n / 2 == 0","n % 2 == 0","n // 2","n ** 2"], a:1,
+        e:"Un nombre est pair si le reste de sa division par 2 est nul : on renvoie le booléen <code>n % 2 == 0</code>." },
+      { s:"Chapitre 5 · Jeu du nombre mystère",
+        code:[
+          '<span class="kw">if</span> proposition &lt; secret:',
+          '    <span class="kw">print</span>(<span class="st">"Trop petit !"</span>)',
+          '<span class="kw">elif</span> proposition &gt; secret:',
+          '    <span class="kw">print</span>(<span class="st">"Trop grand !"</span>)'
+        ],
+        q:"Dans le jeu du « plus ou moins », quand affiche-t-on « Trop petit ! » ?",
+        opts:["Quand la proposition est plus grande que le secret","Quand la proposition est plus petite que le secret","Quand la proposition est égale au secret","Toujours, à chaque tour"], a:1,
+        e:"« Trop petit ! » s'affiche quand <code>proposition &lt; secret</code> : le nombre proposé est inférieur au nombre à deviner." },
+      { s:"Chapitre 6 · Boucle while",
+        code:[
+          'trouve = <span class="kw">False</span>',
+          '<span class="kw">while</span> <span class="kw">not</span> trouve:',
+          '    ...'
+        ],
+        q:"Quand cette boucle <code>while not trouve:</code> s'arrête-t-elle ?",
+        opts:["Jamais","Quand la variable trouve devient True","Après exactement 100 tours","Dès le premier tour"], a:1,
+        e:"<code>while not trouve</code> répète tant que <code>trouve</code> est False. La boucle s'arrête quand <code>trouve</code> passe à True." },
+      { s:"Chapitre 6 · Accumulateur",
+        code:[
+          's = <span class="nu">0</span>',
+          '<span class="kw">for</span> i <span class="kw">in</span> <span class="kw">range</span>(<span class="nu">1</span>, <span class="nu">101</span>):',
+          '    s = s + i',
+          '<span class="kw">print</span>(s)'
+        ],
+        q:"Que calcule et affiche ce programme ?",
+        opts:["100","101","5050","La table de 100"], a:2,
+        e:"Il additionne tous les entiers de 1 à 100 (range(1,101)). La somme 1+2+…+100 vaut 5050." },
+      { s:"Chapitre 4 · Débogage",
+        code:[
+          'age = <span class="kw">input</span>(<span class="st">"Ton âge : "</span>)',
+          'print(age + <span class="nu">1</span>)'
+        ],
+        q:"Pourquoi ce code provoque-t-il une erreur ?",
+        opts:["print n'existe pas","age est du texte (str) ; on ne peut pas lui ajouter le nombre 1","Il manque un commentaire","input ne prend pas de message"], a:1,
+        e:"<code>input()</code> renvoie du texte. Pour calculer, il faut convertir : <code>age = int(input(...))</code>, puis <code>age + 1</code> fonctionne." },
+      { s:"Chapitre 11 · Fichiers",
+        q:"Que fait le mode <code>\"w\"</code> dans <code>open(\"notes.txt\", \"w\")</code> ?",
+        opts:["Il lit le fichier","Il écrit dans le fichier en effaçant son contenu","Il ajoute à la fin sans rien effacer","Il supprime le fichier"], a:1,
+        e:"<code>\"w\"</code> (write) ouvre en écriture et <b>efface</b> le contenu existant. Pour ajouter à la fin, on utilise <code>\"a\"</code>." },
+      { s:"Chapitre 11 · Fichiers",
+        q:"Pourquoi écrit-on <code>with open(...) as f:</code> pour manipuler un fichier ?",
+        opts:["Pour aller plus vite","Parce que with referme automatiquement le fichier, même en cas d'erreur","Parce que c'est obligatoire pour lire","Pour créer une boucle"], a:1,
+        e:"Le mot-clé <code>with</code> referme le fichier tout seul à la fin du bloc, même si une erreur survient : plus sûr et plus simple." },
+      { s:"Chapitre 12 · Modules",
+        q:"Comment utiliser la fonction <code>sqrt</code> (racine carrée) du module <code>math</code> ?",
+        opts:["<code>sqrt(16)</code>","<code>import math</code> puis <code>math.sqrt(16)</code>","<code>math(16)</code>","<code>racine(16)</code>"], a:1,
+        e:"On importe le module, puis on préfixe la fonction par son nom : <code>import math</code> puis <code>math.sqrt(16)</code> (→ 4.0)." },
+      { s:"Chapitre 12 · Modules",
+        q:"Que renvoie <code>random.randint(1, 6)</code> ?",
+        opts:["Toujours 6","Un entier au hasard entre 1 et 6 (inclus)","Un décimal entre 1 et 6","La liste [1, 2, 3, 4, 5, 6]"], a:1,
+        e:"<code>random.randint(1, 6)</code> simule un dé : un entier tiré au hasard entre 1 et 6 inclus." },
+      { s:"Chapitre 13 · try / except",
+        code:[
+          '<span class="kw">try</span>:',
+          '    age = <span class="kw">int</span>(<span class="kw">input</span>(<span class="st">"Âge : "</span>))',
+          '<span class="kw">except</span> ValueError:',
+          '    <span class="kw">print</span>(<span class="st">"Pas un entier !"</span>)'
+        ],
+        q:"Que se passe-t-il si l'utilisateur tape « abc » ?",
+        opts:["Le programme plante avec une erreur","Le bloc except s'exécute : « Pas un entier ! » s'affiche","age vaut 0","La question est reposée"], a:1,
+        e:"<code>int(\"abc\")</code> déclenche une <code>ValueError</code> ; le bloc <code>except</code> l'attrape et affiche le message au lieu de planter." },
+      { s:"Chapitre 14 · POO",
+        q:"Dans une méthode, que désigne <code>self</code> ?",
+        opts:["Le nom de la classe","L'objet lui-même","Une variable globale","La méthode __init__"], a:1,
+        e:"<code>self</code> représente l'objet sur lequel la méthode est appelée ; il donne accès à ses attributs (ex. <code>self.nom</code>)." },
+      { s:"Chapitre 14 · Objets & méthodes",
+        code:[
+          '<span class="kw">class</span> Chien:',
+          '    <span class="kw">def</span> <span class="kw">__init__</span>(self, nom):',
+          '        self.nom = nom',
+          '    <span class="kw">def</span> <span class="kw">aboie</span>(self):',
+          '        <span class="kw">print</span>(self.nom, <span class="st">"fait Wouf !"</span>)',
+          '',
+          'rex = Chien(<span class="st">"Rex"</span>)',
+          'rex.<span class="kw">aboie</span>()'
+        ],
+        q:"Qu'affiche ce programme ?",
+        opts:["Rex fait Wouf !","Chien fait Wouf !","nom fait Wouf !","Une erreur"], a:0,
+        e:"On crée un objet <code>rex</code> avec <code>nom = \"Rex\"</code>, puis <code>rex.aboie()</code> affiche « Rex fait Wouf ! »." }
+    ]
+  }
+};
+
+const ORDER = ['debutant','intermediaire','avance'];
+
+let currentKey = null, qList = [], idx = 0, score = 0, answered = false, answers = [];
+
+const $ = s => document.querySelector(s);
+const keys = ['A','B','C','D','E'];
+
+// ===== Thème =====
+function applyTheme(mode){
+  if(mode === 'light'){ document.body.setAttribute('data-theme','light'); $('#themeIcon').textContent='🌙'; $('#themeLabel').textContent='Sombre'; }
+  else { document.body.removeAttribute('data-theme'); $('#themeIcon').textContent='☀️'; $('#themeLabel').textContent='Clair'; }
+  try { localStorage.setItem('quizPyTheme', mode); } catch(e){}
+}
+(function initTheme(){
+  let saved=null; try { saved=localStorage.getItem('quizPyTheme'); } catch(e){}
+  if(!saved){ saved=(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'; }
+  applyTheme(saved);
+})();
+$('#themeToggle').onclick = () => applyTheme(document.body.getAttribute('data-theme')==='light'?'dark':'light');
+
+// ===== Sélecteur de niveau =====
+function buildLevels(){
+  const list = $('#levelList'); list.innerHTML = '';
+  ORDER.forEach(key => {
+    const lv = QUIZZES[key];
+    const dots = [0,1,2].map(i => '<i class="'+(i<lv.dots?'on':'')+'"></i>').join('');
+    const b = document.createElement('button');
+    b.className = 'level'; b.type = 'button';
+    b.innerHTML =
+      '<div class="lvl-ico">'+lv.icon+'</div>'+
+      '<div class="lvl-body">'+
+        '<p class="lvl-name">'+lv.name+'</p>'+
+        '<p class="lvl-desc">'+lv.desc+'</p>'+
+        '<div class="lvl-meta">'+lv.questions.length+' questions <span class="dots">'+dots+'</span></div>'+
+      '</div>'+
+      '<div class="lvl-go">→</div>';
+    b.onclick = () => startQuiz(key);
+    list.appendChild(b);
+  });
+}
+
+function startQuiz(key){
+  currentKey = key; qList = QUIZZES[key].questions;
+  idx = 0; score = 0; answered = false; answers = [];
+  $('#levelView').style.display = 'none';
+  $('#resultView').classList.remove('show');
+  $('#quizView').style.display = 'block';
+  $('#lvlPill').textContent = QUIZZES[key].icon + '  Niveau ' + QUIZZES[key].name;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function render(){
+  const Q = qList[idx];
+  answered = false;
+  $('#counter').textContent = (idx+1)+' / '+qList.length;
+  $('#barFill').style.width = (idx/qList.length*100)+'%';
+  $('#qTag').textContent = Q.s;
+  $('#qText').innerHTML = Q.q;
+  $('#qCode').innerHTML = Q.code ? ('<pre class="code">'+Q.code.join('\n')+'</pre>') : '';
+  const optsEl = $('#opts'); optsEl.innerHTML = '';
+  Q.opts.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className='opt'; b.type='button';
+    b.innerHTML = '<span class="key">'+keys[i]+'</span><span>'+txt+'</span>';
+    b.onclick = () => choose(i);
+    optsEl.appendChild(b);
+  });
+  const fb = $('#feedback'); fb.className='feedback'; fb.innerHTML='';
+  const nb = $('#nextBtn'); nb.disabled = true;
+  nb.textContent = (idx===qList.length-1) ? 'Voir le résultat' : 'Question suivante →';
+}
+
+function choose(i){
+  if(answered) return;
+  answered = true;
+  const Q = qList[idx];
+  const correct = (i===Q.a);
+  if(correct) score++;
+  answers[idx] = { correct, chosen:i };
+  [...$('#opts').children].forEach((b, j) => {
+    b.disabled = true;
+    if(j===Q.a) b.classList.add('correct');
+    else if(j===i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  const fb = $('#feedback');
+  fb.classList.add('show', correct?'ok':'no');
+  fb.innerHTML = '<b>'+(correct?'✓ Bonne réponse !':'✗ Pas tout à fait.')+'</b>'+Q.e;
+  $('#nextBtn').disabled = false;
+}
+
+$('#nextBtn').onclick = () => {
+  if(!answered) return;
+  if(idx===qList.length-1){ showResult(); return; }
+  idx++; render();
+};
+$('#quitBtn').onclick = backToLevels;
+$('#backBtn').onclick = backToLevels;
+$('#retryBtn').onclick = () => startQuiz(currentKey);
+
+function backToLevels(){
+  $('#quizView').style.display='none';
+  $('#resultView').classList.remove('show');
+  $('#levelView').style.display='block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showResult(){
+  $('#quizView').style.display='none';
+  const rv = $('#resultView'); rv.classList.add('show');
+  const lv = QUIZZES[currentKey];
+  const pct = Math.round(score/qList.length*100);
+  $('#resLevel').textContent = 'Résultat · Niveau '+lv.name;
+  $('#scoreNum').textContent = score;
+  $('#scoreTotal').textContent = qList.length;
+  $('#scorePct').textContent = pct+'% de bonnes réponses';
+  let msg;
+  if(pct===100) msg = "Sans faute ! Tu peux passer au niveau supérieur. 🎉";
+  else if(pct>=80) msg = "Très bon résultat ! Quelques détails à revoir.";
+  else if(pct>=60) msg = "Bon travail. Relis les séances liées à tes erreurs ci-dessous.";
+  else if(pct>=40) msg = "Tu progresses. Reprends les exemples du cours, puis retente.";
+  else msg = "Pas de panique : reprends la séance concernée et réessaie ce niveau.";
+  $('#blurb').textContent = msg;
+  const rev = $('#review'); rev.innerHTML='';
+  qList.forEach((Q, i) => {
+    const ans = answers[i] || {correct:false, chosen:-1};
+    const item = document.createElement('div');
+    item.className = 'rev-item '+(ans.correct?'ok':'mi');
+    const badge = ans.correct ? '<span class="badge ok">✓</span>' : '<span class="badge mi">✗</span>';
+    let line = '<div class="ri-q">'+badge+(i+1)+'. '+Q.q+'</div>';
+    if(!ans.correct) line += '<div class="ri-a">Bonne réponse : <b>'+keys[Q.a]+'.</b> '+Q.opts[Q.a]+'</div>';
+    item.innerHTML = line;
+    rev.appendChild(item);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+buildLevels();
+</script>
+</body>
+</html>
